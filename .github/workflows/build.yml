@@ -1,8 +1,6 @@
 name: Build Android APK
 
 on:
-  push:
-    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +29,11 @@ jobs:
         run: |
           flutter create --platforms=android --org com.retroverse --project-name retroverse /tmp/retroverse_platform
           cp -R /tmp/retroverse_platform/android ./android
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/compileSdk = .*/compileSdk = 36/g' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/compileSdk.*/compileSdk 36/g' android/app/build.gradle
+          fi
 
       - name: Resolve packages
         run: flutter pub get
